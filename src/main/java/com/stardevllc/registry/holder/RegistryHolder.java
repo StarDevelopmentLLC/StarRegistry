@@ -27,6 +27,11 @@ public class RegistryHolder<T> implements Holder<Key, T>, Pair<Key, T> {
     }
     
     @Override
+    public boolean isPresent() {
+        return registry.containsKey(key) && registry.get(key) != null;
+    }
+    
+    @Override
     public Key getLeft() {
         return key;
     }
