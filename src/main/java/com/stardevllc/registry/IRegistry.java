@@ -23,6 +23,19 @@ public interface IRegistry<V> extends Iterable<V>, Nameable, Keyable, Function<K
         return get(createKey(key));
     }
     
+    default List<V> getPartial(String searchTerm) {
+        searchTerm = searchTerm.toLowerCase();
+        List<V> results = new ArrayList<>();
+        
+        for (Key key : keySet()) {
+            if (key.toString().toLowerCase().contains(searchTerm)) {
+                results.add(get(key));
+            }
+        }
+        
+        return results;
+    }
+    
     default EventDispatcher getDispatcher() {
         return EventDispatcher.NOOP;
     }
