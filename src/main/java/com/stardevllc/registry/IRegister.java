@@ -6,6 +6,7 @@ import com.stardevllc.starlib.objects.key.Key;
 import com.stardevllc.starlib.objects.key.Keyable;
 
 import java.util.Collection;
+import java.util.Set;
 import java.util.function.Function;
 
 public interface IRegister<V> extends Nameable, Keyable {
@@ -60,6 +61,10 @@ public interface IRegister<V> extends Nameable, Keyable {
     IRegistry<V> getRegistry();
     
     Collection<RegistryHolder<V>> getEntries();
+    
+    default Set<RegisterFlag> getFlags() {
+        return Set.of();
+    }
     
     default Key createKey(String k, V value) {
         return getRegistry().createKey(k, value);

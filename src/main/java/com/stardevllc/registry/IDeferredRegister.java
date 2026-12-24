@@ -5,6 +5,7 @@ import com.stardevllc.registry.result.RegisterResult;
 import com.stardevllc.starlib.objects.key.Key;
 
 import java.util.Collection;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -71,6 +72,10 @@ public interface IDeferredRegister<V> {
     RegisterResult<V> getResult(Key key);
     
     Collection<RegisterResult<V>> getResults();
+    
+    default Set<RegisterFlag> getFlags() {
+        return Set.of();
+    }
     
     default Key createKey(String k) {
         return getRegistry().createKey(k);

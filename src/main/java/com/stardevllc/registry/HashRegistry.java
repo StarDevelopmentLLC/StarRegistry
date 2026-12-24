@@ -69,10 +69,15 @@ public class HashRegistry<V> implements IRegistry<V> {
         private final Key key;
         private final String name;
         private final Map<Key, RegistryHolder<V>> holders = new HashMap<>();
+        private final Set<RegisterFlag> flags = EnumSet.noneOf(RegisterFlag.class);
         
-        public Register(Key key, String name) {
+        public Register(Key key, String name, RegisterFlag... flags) {
             this.key = key != null ? key : Key.EMPTY;
             this.name = name != null ? name : "";
+            
+            if (flags != null) {
+                this.flags.addAll(List.of(flags));
+            }
         }
         
         @Override
@@ -80,6 +85,10 @@ public class HashRegistry<V> implements IRegistry<V> {
             RegistryHolder<V> holder = new RegistryHolder<>(HashRegistry.this, key);
             if (isFrozen() && !hasFlag(RegistryFlag.ALLOW_REGISTERS_BYPASS_FROZEN)) {
                 return holder;
+            }
+            
+            if (this.key.isNotEmpty() && this.flags.contains(RegisterFlag.APPEND_REGISTER_KEY_TO_ENTRY_KEY)) {
+                key = Keys.of(this.key, ":", key);
             }
             
             V existing = backingMap.get(key);
@@ -108,6 +117,11 @@ public class HashRegistry<V> implements IRegistry<V> {
         @Override
         public IRegistry<V> getRegistry() {
             return HashRegistry.this;
+        }
+        
+        @Override
+        public Set<RegisterFlag> getFlags() {
+            return EnumSet.copyOf(flags);
         }
         
         private final class EntryItr implements Iterator<RegistryHolder<V>> {
@@ -168,8 +182,9 @@ public class HashRegistry<V> implements IRegistry<V> {
         }
     }
     
-    public IRegister<V> createRegister(Key key, String name) {
-        return new Register(key, name);
+    @Override
+    public IRegister<V> createRegister(Key key, String name, RegisterFlag... flags) {
+        return new Register(key, name, flags);
     }
     
     @SuppressWarnings("DuplicatedCode")
@@ -180,11 +195,16 @@ public class HashRegistry<V> implements IRegistry<V> {
         private final Map<Key, DeferredHolder<V>> holders = new HashMap<>();
         private final Map<Key, RegisterResult<V>> results = new HashMap<>();
         
+        private final EnumSet<RegisterFlag> flags = EnumSet.noneOf(RegisterFlag.class);
+        
         private boolean hasRegisteredEntries;
         
-        public DeferredRegister(Key key, String name) {
+        public DeferredRegister(Key key, String name, RegisterFlag... flags) {
             this.key = key != null ? key : Key.EMPTY;
             this.name = name != null ? name : "";
+            if (flags != null) {
+                this.flags.addAll(List.of(flags));
+            }
         }
         
         @Override
@@ -208,6 +228,10 @@ public class HashRegistry<V> implements IRegistry<V> {
                 throw new IllegalStateException("Cannot register new entries when a DeferredRegister has already registered entries");
             }
             
+            if (this.key.isNotEmpty() && this.flags.contains(RegisterFlag.APPEND_REGISTER_KEY_TO_ENTRY_KEY)) {
+                key = Keys.of(this.key, ":", key);
+            }
+            
             if (holders.containsKey(key)) {
                 return holders.get(key);
             }
@@ -220,6 +244,11 @@ public class HashRegistry<V> implements IRegistry<V> {
         @Override
         public IRegistry<V> getRegistry() {
             return HashRegistry.this;
+        }
+        
+        @Override
+        public EnumSet<RegisterFlag> getFlags() {
+            return EnumSet.copyOf(flags);
         }
         
         @Override
@@ -328,8 +357,8 @@ public class HashRegistry<V> implements IRegistry<V> {
     }
     
     @Override
-    public IDeferredRegister<V> createDeferredRegister(Key key, String name) {
-        return new DeferredRegister(key, name);
+    public IDeferredRegister<V> createDeferredRegister(Key key, String name, RegisterFlag... flags) {
+        return new DeferredRegister(key, name, flags);
     }
     
     @Override
@@ -642,7 +671,9 @@ public class HashRegistry<V> implements IRegistry<V> {
             }
         }
         
-        { advance(); }
+        {
+            advance();
+        }
         
         @Override
         public boolean hasNext() {

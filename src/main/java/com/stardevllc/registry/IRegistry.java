@@ -124,36 +124,44 @@ public interface IRegistry<V> extends Iterable<V>, Nameable, Keyable, Function<K
         return size() > 0;
     }
     
-    default IRegister<V> createRegister(Key key, String name) {
+    default IRegister<V> createRegister(Key key, String name, RegisterFlag... flags) {
         throw new UnsupportedOperationException();
     }
     
-    default IRegister<V> createRegister(String key, String name) {
-        return createRegister(createKey(key), name);
+    default IRegister<V> createRegister(Key key, RegisterFlag... flags) {
+        return createRegister(key, "", flags);
     }
     
-    default IRegister<V> createRegister(String name) {
-        return createRegister(createKey(name), name);    
+    default IRegister<V> createRegister(String key, String name, RegisterFlag... flags) {
+        return createRegister(createKey(key), name, flags);
     }
     
-    default IRegister<V> createRegister() {
-        return createRegister(Key.EMPTY, "");
+    default IRegister<V> createRegister(String name, RegisterFlag... flags) {
+        return createRegister(createKey(name), name, flags);    
     }
     
-    default IDeferredRegister<V> createDeferredRegister(Key key, String name) {
+    default IRegister<V> createRegister(RegisterFlag... flags) {
+        return createRegister(Key.EMPTY, "", flags);
+    }
+    
+    default IDeferredRegister<V> createDeferredRegister(Key key, String name, RegisterFlag... flags) {
         throw new UnsupportedOperationException();
     }
     
-    default IDeferredRegister<V> createDeferredRegister(String key, String name) {
-        return createDeferredRegister(createKey(key), name);
+    default IDeferredRegister<V> createDeferredRegister(Key key, RegisterFlag... flags) {
+        return createDeferredRegister(key, "", flags);
     }
     
-    default IDeferredRegister<V> createDeferredRegister(String name) {
-        return createDeferredRegister(createKey(name), name);
+    default IDeferredRegister<V> createDeferredRegister(String key, String name, RegisterFlag... flags) {
+        return createDeferredRegister(createKey(key), name, flags);
     }
     
-    default IDeferredRegister<V> createDeferredRegister() {
-        return createDeferredRegister(Key.EMPTY, "");
+    default IDeferredRegister<V> createDeferredRegister(String name, RegisterFlag... flags) {
+        return createDeferredRegister(createKey(name), name, flags);
+    }
+    
+    default IDeferredRegister<V> createDeferredRegister(RegisterFlag... flags) {
+        return createDeferredRegister(Key.EMPTY, "", flags);
     }
     
     Set<Map.Entry<Key, V>> entrySet();
